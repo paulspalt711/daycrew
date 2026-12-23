@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>My Day</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <p class="brand" id="brand">My Day</p>
+    <button type="button" class="search" id="open-palette"><span data-icon="search"></span><span>Search</span><kbd>Ctrl K</kbd></button>
+    <nav id="nav" aria-label="Pages"></nav>
+
+    <section class="side-month">
+      <div class="month-head">
+        <h2 id="month"></h2>
+        <button type="button" class="icon ghost" id="month-prev" aria-label="Previous month">&lsaquo;</button>
+        <button type="button" class="icon ghost" id="month-next" aria-label="Next month">&rsaquo;</button>
+      </div>
+      <div class="mini" id="mini"></div>
+    </section>
+
+    <div class="side-foot">
+      <button type="button" class="ghost" id="open-look">Colors</button>
+      <button type="button" class="ghost" id="export">Back up</button>
+      <button type="button" class="ghost" id="import">Restore</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <button type="button" class="ghost" id="open-account" hidden aria-label="Account">
+      <span class="avatar" id="account-initial"></span><span class="ac-text"><b id="account-label"></b><small id="sync-note" role="status">Saved</small></span>
+    </button>
+  </aside>
+
+  <div class="content">
+    <!-- Today -->
+    <main data-page="today">
+      <header class="top">
+        <div>
+          <p class="eyebrow" id="greeting"></p>
+          <h1 id="title"></h1>
+        </div>
+        <a class="weather-chip" id="weather-chip" href="#/weather"></a>
+        <div class="load">
+          <div class="load-text"><span id="load-label"></span><span id="load-done"></span></div>
+          <div class="bar"><i id="load-bar"></i></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="plan">Plan my day</button>
+          <button type="button" id="shutdown">Wrap up day</button>
+        </div>
+      </header>
+
+      <div class="app">
+        <section class="panel board">
+          <div class="toolbar">
+            <div class="seg">
+              <button type="button" id="view-day">Day</button>
+              <button type="button" id="view-week">Week</button>
+            </div>
+            <div class="nav">
+              <button type="button" class="icon" id="prev" aria-label="Back">&lsaquo;</button>
+              <button type="button" id="goto-today">Today</button>
+              <button type="button" class="icon" id="next" aria-label="Forward">&rsaquo;</button>
+            </div>
+            <button type="button" class="primary" id="new">+ Block</button>
+          </div>
+          <div class="strip" id="strip"></div>
+          <div class="scroll" id="scroll"><div id="timeline"></div></div>
+        </section>
+
+        <div class="side">
+          <section class="panel">
+            <h2>Quick add</h2>
+            <form id="quick-form"><input id="quick" placeholder="14:00 Workout 45m #Fitness" maxlength="120" required aria-label="Quick add"></form>
+            <p class="hint">It understands times, durations, “today” or “tomorrow”, #project and ! for important.</p>
+            <h3>No set time</h3>
+            <ul class="tasks" id="anytime" data-drop="day"></ul>
+            <h3>Inbox</h3>
+            <ul class="tasks" id="inbox" data-drop="inbox"></ul>
+          </section>
+
+          <section class="panel focus">
+            <h2>Focus</h2>
+            <div class="ring" id="ring"><span id="timer">25:00</span></div>
+            <p class="focus-title" id="focus-title">Open focus</p>
+            <div class="buttons">
+              <button type="button" class="primary" id="timer-toggle">Start</button>
+              <button type="button" id="timer-reset">Reset</button>
+              <button type="button" id="timer-length">25 min</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 class="with-link">Habits <a href="#/habits">Open tracker</a></h2>
+            <ul id="habits"></ul>
+            <form id="habit-form"><input id="habit-name" placeholder="+ New habit" maxlength="40" required aria-label="New habit"></form>
+          </section>
+
+          <section class="panel">
+            <h2>Quick note</h2>
+            <textarea id="note" rows="4" placeholder="Thoughts, ideas …" aria-label="Quick note"></textarea>
+          </section>
+
+          <section class="panel">
+            <h2>Bookmarks</h2>
+            <ul class="links" id="links"></ul>
+            <form id="link-form"><input id="link-url" placeholder="+ Web address, e.g. wikipedia.org" maxlength="500" required aria-label="New bookmark"></form>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Habits -->
+    <main data-page="habits" hidden>
+      <header class="page-head">
+        <h1>Habits</h1>
+        <div class="nav ht-nav">
+          <button type="button" class="icon" id="habit-prev" aria-label="Previous month">&lsaquo;</button>
+          <b id="habit-month" aria-live="polite"></b>
+          <button type="button" class="icon" id="habit-next" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <button type="button" class="primary" id="habit-new">+ Habit</button>
+      </header>
+      <div id="tracker"></div>
+    </main>
+
+    <!-- Admin -->
+    <main data-page="admin" hidden>
+      <header class="page-head"><h1>Admin</h1></header>
+      <div class="two-panels">
+        <section class="panel">
+          <h2>Accounts<small id="ad-count"></small></h2>
+          <ul id="ad-accounts" class="ad-list"></ul>
+          <form id="ad-new" class="inline-form"><input id="ad-name" placeholder="Name of the new person" maxlength="30" required aria-label="Name of the new person"><button class="primary">+ Account</button></form>
+          <p class="form-note" id="ad-note" role="alert"></p>
+          <p class="hint">Everyone is told at their first sign-in that you can open their planner. You can only look, not change.</p>
+        </section>
+        <section class="panel">
+          <h2>Website</h2>
+          <form id="site-form">
+            <label>Name of the website<input id="site-name" maxlength="30" required></label>
+            <fieldset id="site-accent"><legend>Accent</legend></fieldset>
+            <fieldset id="site-tone"><legend>Background</legend></fieldset>
+            <label class="check"><input type="checkbox" id="site-lock"> Same colors for everyone</label>
+            <p class="label">Pages everyone sees</p>
+            <div id="site-pages"></div>
+            <p class="form-note" id="site-note" role="alert"></p>
+            <button class="primary">Save changes</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- Board -->
+    <main data-page="board" hidden>
+      <header class="page-head"><h1>Board</h1><div class="chips" id="project-filter"></div></header>
+      <form id="board-form" class="inline-form"><input id="board-new" placeholder="New task, e.g. Presentation 2h #School !" maxlength="120" required aria-label="New task"><button class="primary">Add</button></form>
+      <div class="kanban" id="kanban"></div>
+    </main>
+
+    <!-- Notes -->
+    <main data-page="notes" hidden>
+      <header class="page-head"><h1>Notes</h1><button type="button" class="primary" id="note-new">+ Note</button></header>
+      <div class="notes panel">
+        <div class="note-side">
+          <input type="search" id="note-search" placeholder="Search notes" aria-label="Search notes">
+          <ul id="note-list"></ul>
+        </div>
+        <div class="note-main">
+          <input id="note-title" class="bare-title" placeholder="Title" maxlength="120" aria-label="Note title">
+          <textarea id="note-body" placeholder="Start writing …" aria-label="Note text"></textarea>
+          <div class="note-foot"><small id="note-info"></small><button type="button" class="danger ghost" id="note-delete">Delete</button></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Goals -->
+    <main data-page="goals" hidden>
+      <header class="page-head"><h1>Goals</h1><button type="button" class="primary" id="goal-new">+ Goal</button></header>
+      <div class="cards" id="goals"></div>
+    </main>
+
+    <!-- Weather -->
+    <main data-page="weather" hidden>
+      <header class="page-head"><h1>Weather</h1>
+        <form id="city-form" class="inline-form"><input id="city" placeholder="Find a place, e.g. Cologne" maxlength="80" required aria-label="Find a place"><button>Search</button></form>
+      </header>
+      <ul class="city-results" id="city-results"></ul>
+      <p class="hint" id="weather-status" role="status"></p>
+      <div id="weather"></div>
+    </main>
+
+    <!-- Review -->
+    <main data-page="review" hidden>
+      <header class="page-head"><h1>Review</h1></header>
+      <div id="stats"></div>
+    </main>
+  </div>
+
+  <button type="button" class="mini-timer" id="mini-timer" hidden aria-label="Pause focus"></button>
+  <div id="tip" role="tooltip" hidden></div>
+
+  <dialog id="palette" aria-label="Search">
+    <input id="palette-input" placeholder="Search tasks, notes and commands" autocomplete="off" aria-label="Search term">
+    <ul id="palette-list"></ul>
+  </dialog>
+
+  <dialog id="look">
+    <form method="dialog">
+      <h2>Colors</h2>
+      <fieldset id="look-accent"><legend>Accent</legend></fieldset>
+      <fieldset id="look-tone"><legend>Background</legend></fieldset>
+      <div class="buttons"><span></span><button class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editor">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-heading">Block</h2>
+      <label>Title<input id="f-title" required maxlength="80"></label>
+      <div class="two">
+        <label>Date<input type="date" id="f-date"></label>
+        <label>Start<input type="time" id="f-start"></label>
+        <label>Duration
+          <select id="f-dur">
+            <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option>
+            <option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>
+            <option value="180">3 hours</option><option value="240">4 hours</option><option value="480">8 hours</option>
+          </select>
+        </label>
+        <label>Repeat
+          <select id="f-repeat">
+            <option value="">Never</option><option value="daily">Daily</option><option value="weekdays">Mon to Fri</option><option value="weekly">Weekly</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="f-status"><option value="open">Open</option><option value="doing">In progress</option><option value="done">Done</option></select>
+        </label>
+        <label>Project<input id="f-project" list="project-names" maxlength="30"></label>
+      </div>
+      <datalist id="project-names"></datalist>
+      <label class="check"><input type="checkbox" id="f-prio"> Important</label>
+      <p class="label">Steps</p>
+      <ul id="f-steps"></ul>
+      <input id="f-step-new" placeholder="+ Step, press Enter to add" maxlength="80" aria-label="New step">
+      <fieldset id="f-colors"><legend>Color</legend></fieldset>
+      <p class="hint">Without a date it goes to the inbox. A repeating task schedules the next one when you tick it off.</p>
+      <div class="buttons">
+        <button type="button" class="danger" id="f-delete">Delete</button>
+        <button type="button" id="f-focus">Start focus</button>
+        <span></span>
+        <button type="button" id="f-cancel">Cancel</button>
+        <button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="habit-dialog">
+    <form method="dialog" id="h-form">
+      <h2 id="h-heading">Habit</h2>
+      <label>Name<input id="h-name" required maxlength="40" placeholder="e.g. Read 10 pages"></label>
+      <label>How often?
+        <select id="h-goal">
+          <option value="7">Every day</option><option value="6">6 days a week</option><option value="5">5 days a week</option><option value="4">4 days a week</option>
+          <option value="3">3 days a week</option><option value="2">2 days a week</option><option value="1">Once a week</option>
+        </select>
+      </label>
+      <fieldset id="h-icons" class="faces"><legend>Icon</legend></fieldset>
+      <fieldset id="h-colors"><legend>Color</legend></fieldset>
+      <div class="buttons">
+        <button type="button" class="danger" id="h-delete">Delete</button>
+        <span></span>
+        <button type="button" id="h-cancel">Cancel</button>
+        <button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account">
+    <h2 id="account-name"></h2>
+    <p class="hint" id="account-info"></p>
+    <div id="account-tools"></div>
+    <form id="password-form">
+      <p class="label">Change password</p>
+      <label>Current password<input id="p-current" type="password" autocomplete="current-password" maxlength="200" required></label>
+      <label>New password, at least 10 characters<input id="p-new" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label>
+      <p class="form-note" id="password-note" role="status"></p>
+      <button>Change password</button>
+    </form>
+    <form id="recovery-form" hidden>
+      <p class="label">New recovery code</p>
+      <p class="hint">The code gets you back in if you forget your password. A new one replaces the old one.</p>
+      <label>Current password<input id="r-current" type="password" autocomplete="current-password" maxlength="200" required></label>
+      <p class="form-note" id="recovery-note" role="status"></p>
+      <button>Create new code</button>
+    </form>
+    <div class="buttons"><button type="button" class="danger" id="sign-out">Sign out</button><span></span><button type="button" class="primary" id="account-close">Close</button></div>
+  </dialog>
+
+  <dialog id="password-dialog">
+    <form method="dialog">
+      <h2 id="pw-heading"></h2>
+      <p class="hint" id="pw-text"></p>
+      <p class="pw-value" id="pw-value"></p>
+      <div class="buttons"><button type="button" id="pw-copy">Copy</button><span></span><button class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="goal-dialog">
+    <form method="dialog" id="goal-form">
+      <h2>Goal</h2>
+      <label>What do you want to achieve?<input id="g-title" required maxlength="80" placeholder="e.g. Read 12 books"></label>
+      <div class="two">
+        <label>Current<input type="number" id="g-current" min="0" step="any" value="0" required></label>
+        <label>Target<input type="number" id="g-target" min="0.01" step="any" value="10" required></label>
+        <label>Unit<input id="g-unit" maxlength="20" placeholder="e.g. books"></label>
+        <label>By when?<input type="date" id="g-due"></label>
+      </div>
+      <div class="buttons">
+        <button type="button" class="danger" id="g-delete">Delete</button>
+        <span></span>
+        <button type="button" id="g-cancel">Cancel</button>
+        <button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ritual">
+    <form method="dialog">
+      <h2 id="ritual-title"></h2>
+      <p class="hint" id="ritual-text"></p>
+      <ul id="ritual-list"></ul>
+      <div id="reflect-part">
+        <fieldset id="moods" class="faces"><legend>How was your day?</legend></fieldset>
+        <label>What went well today?<textarea id="reflect" rows="3"></textarea></label>
+      </div>
+      <div class="buttons">
+        <span></span>
+        <button value="cancel">Cancel</button>
+        <button value="ok" class="primary" id="ritual-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <p id="loading" role="status">Opening your planner …</p>
+  <script src="config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="start.js"></script>
+</body>
+</html>

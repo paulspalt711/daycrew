@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="lg-body">
+  <main class="panel lg-card">
+    <p class="brand" id="lg-brand"></p>
+    <h1 id="lg-title"></h1>
+    <p class="hint" id="lg-text"></p>
+    <form id="lg-form" hidden>
+      <label id="lg-code-row">Setup code<input id="lg-code" autocomplete="off"></label>
+      <label id="lg-name-row">Name<input id="lg-name" maxlength="30" autocomplete="username" autocapitalize="none"></label>
+      <label id="lg-recovery-row">Recovery code<input id="lg-recovery" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label><span id="lg-password-label">Password</span><input id="lg-password" type="password" maxlength="200" required></label>
+      <label id="lg-repeat-row">Repeat password<input id="lg-repeat" type="password" maxlength="200" autocomplete="new-password"></label>
+      <p class="form-note" id="lg-note" role="alert"></p>
+      <button class="primary" id="lg-submit"></button>
+    </form>
+    <div id="lg-secret" hidden>
+      <p class="pw-value" id="lg-secret-code"></p>
+      <label class="check"><input type="checkbox" id="lg-secret-ok"> I wrote the code down on paper</label>
+      <button type="button" class="primary" id="lg-secret-next" disabled>Open my planner</button>
+    </div>
+    <p class="hint"><button type="button" class="bare lg-link" id="lg-forgot" hidden></button></p>
+    <p class="hint"><a href="index.html?demo">Look at the demo</a></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
