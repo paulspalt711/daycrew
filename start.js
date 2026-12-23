@@ -20,7 +20,7 @@ let BOOT = null;
   const names = ["demo", "sync", "app", "weather", "habits", "admin", "workspace"];
   for (const name of names) {
     const script = document.createElement("script");
-    script.src = `${name}.js`;
+    script.src = `${name}.js?v=2`;  // raise the number here and in index.html after every change
     script.async = false;  // keep this order
     if (name === names.at(-1)) script.onload = () => document.getElementById("loading").remove();
     document.body.append(script);

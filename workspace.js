@@ -1,6 +1,6 @@
 // ---------- Bereiche ----------
-const ALL_PAGES = [["today", "Today"], ["habits", "Habits"], ["board", "Board"], ["notes", "Notes"], ["goals", "Goals"], ["weather", "Weather"], ["review", "Review"], ["admin", "Admin"]];
-const PAGES = ALL_PAGES.filter(([id]) => id === "admin" ? ME?.main && !VIEWING : !SITE.hidden.includes(id));
+const ALL_PAGES = [["today", "Today"], ["habits", "Habits"], ["board", "Board"], ["notes", "Notes"], ["goals", "Goals"], ["weather", "Weather"], ["review", "Review"], ["settings", "Settings"]];
+const PAGES = ALL_PAGES.filter(([id]) => id === "settings" ? !VIEWING : !SITE.hidden.includes(id));
 const hasPage = (id) => PAGES.some(([name]) => name === id);
 $("brand").textContent = SITE.name;
 $("weather-chip").hidden = !hasPage("weather");
@@ -14,6 +14,7 @@ function go(id) {
   showPage(id);
 }
 function showPage(id) {
+  if (id === "admin") id = "settings"; // the page's old name
   if (!hasPage(id)) id = "today";
   page = id;
   document.querySelectorAll("[data-page]").forEach((node) => { node.hidden = node.dataset.page !== id; });
@@ -161,6 +162,7 @@ pages.goals = () => {
         el("button", { type: "button", className: "icon primary", textContent: "+", ariaLabel: `${g.title}: one more`, onclick: () => step(g, 1) })));
   }), state.goals.length ? "" : el("section", { className: "panel empty-page" }, icon("goals"), el("h2", { textContent: "No goals yet" }),
     el("p", { className: "hint", textContent: "Pick something you can count, such as reading 12 books or running 100 km." })));
+  $("goals-owner").textContent = VIEWING ? `These are ${VIEWING}'s goals.` : SYNC ? "These are your own goals. Every account has its own." : "";
 };
 $("goal-new").onclick = () => openGoal(null);
 $("g-cancel").onclick = () => $("goal-dialog").close();
@@ -270,7 +272,7 @@ const commands = () => [
   { name: "Plan my day", kind: "Command", run: () => openRitual("plan") },
   { name: "Wrap up day", kind: "Command", run: () => openRitual("shutdown") },
   { name: interval ? "Pause focus" : "Start focus", kind: "Command", run: () => $("timer-toggle").click() },
-  ...(SITE.lock ? [] : [{ name: "Change colors", kind: "Command", run: () => $("look").showModal() }]),
+  ...(SITE.lock ? [] : [{ name: "Change colors", kind: "Command", run: () => go("settings") }]),
   { name: "Back up data", kind: "Command", run: exportData },
   { name: "Restore data", kind: "Command", run: () => $("import-file").click() },
 ].filter((c) => !c.page || hasPage(c.page));
@@ -362,8 +364,7 @@ function swatches(part, group, chosen, onchange = null) {
 for (const part of Object.keys(LOOKS)) {
   $(`look-${part}`).append(...swatches(part, `look-${part}`, state.look?.[part] ?? SITE[part], (id) => { state.look = { ...state.look, [part]: id }; applyLook(); save(); }));
 }
-$("open-look").hidden = SITE.lock;
-$("open-look").onclick = () => $("look").showModal();
+$("set-look").hidden = SITE.lock;
 applyLook();
 
 // ---------- Start ----------

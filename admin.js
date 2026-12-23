@@ -1,4 +1,4 @@
-// ---------- Admin: only the main account sees this page, and the database checks it again ----------
+// ---------- Accounts and website settings: only for the main account, and the database checks it again ----------
 let accounts = null, adminNote = "";
 
 async function accountAction(method, path, body) {
@@ -43,7 +43,8 @@ function accountRow(account) {
   return row;
 }
 
-pages.admin = () => {
+pages.settings = () => {
+  if (!ME?.main) return;
   const free = accounts ? accounts.max - accounts.accounts.length : 0;
   $("ad-accounts").replaceChildren(...(accounts?.accounts ?? []).map(accountRow));
   $("ad-count").textContent = accounts ? ` ${accounts.accounts.length} of ${accounts.max}` : "";
@@ -61,11 +62,12 @@ $("ad-new").onsubmit = async (e) => {
 
 // Website settings; LOOKS and ALL_PAGES come from workspace.js.
 function buildSiteForm() {
+  $("set-site").hidden = $("set-accounts").hidden = false;
   $("site-name").value = SITE.name;
   $("site-lock").checked = SITE.lock;
   $("site-accent").append(...swatches("accent", "site-accent", SITE.accent));
   $("site-tone").append(...swatches("tone", "site-tone", SITE.tone));
-  $("site-pages").append(...ALL_PAGES.filter(([id]) => !["today", "admin"].includes(id)).map(([id, name]) =>
+  $("site-pages").append(...ALL_PAGES.filter(([id]) => !["today", "settings"].includes(id)).map(([id, name]) =>
     el("label", { className: "check" }, el("input", { type: "checkbox", value: id, checked: !SITE.hidden.includes(id) }), name)));
 }
 $("site-form").onsubmit = async (e) => {

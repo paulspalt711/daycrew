@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <title>My Day</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <aside class="sidebar">
@@ -24,13 +24,7 @@
       <div class="mini" id="mini"></div>
     </section>
 
-    <div class="side-foot">
-      <button type="button" class="ghost" id="open-look">Colors</button>
-      <button type="button" class="ghost" id="export">Back up</button>
-      <button type="button" class="ghost" id="import">Restore</button>
-      <input type="file" id="import-file" accept="application/json,.json" hidden>
-    </div>
-    <button type="button" class="ghost" id="open-account" hidden aria-label="Account">
+    <button type="button" class="ghost" id="open-account" hidden>
       <span class="avatar" id="account-initial"></span><span class="ac-text"><b id="account-label"></b><small id="sync-note" role="status">Saved</small></span>
     </button>
   </aside>
@@ -128,29 +122,72 @@
       <div id="tracker"></div>
     </main>
 
-    <!-- Admin -->
-    <main data-page="admin" hidden>
-      <header class="page-head"><h1>Admin</h1></header>
-      <div class="two-panels">
-        <section class="panel">
+    <!-- Settings -->
+    <main data-page="settings" hidden>
+      <header class="page-head"><h1>Settings</h1></header>
+      <div class="settings">
+        <section class="panel" id="set-site" hidden>
+          <h2>Website</h2>
+          <form id="site-form">
+            <label>Name of the website<input id="site-name" maxlength="30" required></label>
+            <p class="label">Pages everyone sees</p>
+            <div id="site-pages"></div>
+            <fieldset id="site-accent"><legend>Accent for everyone</legend></fieldset>
+            <fieldset id="site-tone"><legend>Background for everyone</legend></fieldset>
+            <label class="check"><input type="checkbox" id="site-lock"> Nobody can pick their own colors</label>
+            <p class="form-note" id="site-note" role="alert"></p>
+            <button class="primary">Save website</button>
+          </form>
+        </section>
+
+        <section class="panel" id="set-accounts" hidden>
           <h2>Accounts<small id="ad-count"></small></h2>
           <ul id="ad-accounts" class="ad-list"></ul>
           <form id="ad-new" class="inline-form"><input id="ad-name" placeholder="Name of the new person" maxlength="30" required aria-label="Name of the new person"><button class="primary">+ Account</button></form>
           <p class="form-note" id="ad-note" role="alert"></p>
-          <p class="hint">Everyone is told at their first sign-in that you can open their planner. You can only look, not change.</p>
+          <p class="hint">Every account has its own tasks, habits, notes and goals. Everyone is told at their first sign-in that you can open their planner. You can only look, not change.</p>
         </section>
+
+        <section class="panel" id="set-account" hidden>
+          <h2>Your account</h2>
+          <p><b id="account-name"></b></p>
+          <p class="hint" id="account-info"></p>
+          <details>
+            <summary>Change password</summary>
+            <form id="password-form">
+              <label>Current password<input id="p-current" type="password" autocomplete="current-password" maxlength="200" required></label>
+              <label>New password, at least 10 characters<input id="p-new" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label>
+              <button>Change password</button>
+            </form>
+          </details>
+          <p class="form-note" id="password-note" role="status"></p>
+          <details id="recovery-box" hidden>
+            <summary>New recovery code</summary>
+            <form id="recovery-form">
+              <p class="hint">The code gets you back in if you forget your password. A new one replaces the old one.</p>
+              <label>Current password<input id="r-current" type="password" autocomplete="current-password" maxlength="200" required></label>
+              <button>Create new code</button>
+            </form>
+          </details>
+          <p class="form-note" id="recovery-note" role="status"></p>
+          <div class="buttons"><button type="button" class="danger" id="sign-out">Sign out</button></div>
+        </section>
+
+        <section class="panel" id="set-look">
+          <h2>Your colors</h2>
+          <fieldset id="look-accent"><legend>Accent</legend></fieldset>
+          <fieldset id="look-tone"><legend>Background</legend></fieldset>
+          <p class="hint">Changes at once, only for you.</p>
+        </section>
+
         <section class="panel">
-          <h2>Website</h2>
-          <form id="site-form">
-            <label>Name of the website<input id="site-name" maxlength="30" required></label>
-            <fieldset id="site-accent"><legend>Accent</legend></fieldset>
-            <fieldset id="site-tone"><legend>Background</legend></fieldset>
-            <label class="check"><input type="checkbox" id="site-lock"> Same colors for everyone</label>
-            <p class="label">Pages everyone sees</p>
-            <div id="site-pages"></div>
-            <p class="form-note" id="site-note" role="alert"></p>
-            <button class="primary">Save changes</button>
-          </form>
+          <h2>Your data</h2>
+          <p class="hint">Back up saves your planner as a file on this device. The file is not encrypted, so keep it safe. Restore replaces your planner with such a file.</p>
+          <div class="buttons">
+            <button type="button" id="export">Back up</button>
+            <button type="button" id="import">Restore</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+          </div>
         </section>
       </div>
     </main>
@@ -182,6 +219,7 @@
     <main data-page="goals" hidden>
       <header class="page-head"><h1>Goals</h1><button type="button" class="primary" id="goal-new">+ Goal</button></header>
       <div class="cards" id="goals"></div>
+      <p class="hint" id="goals-owner"></p>
     </main>
 
     <!-- Weather -->
@@ -207,15 +245,6 @@
   <dialog id="palette" aria-label="Search">
     <input id="palette-input" placeholder="Search tasks, notes and commands" autocomplete="off" aria-label="Search term">
     <ul id="palette-list"></ul>
-  </dialog>
-
-  <dialog id="look">
-    <form method="dialog">
-      <h2>Colors</h2>
-      <fieldset id="look-accent"><legend>Accent</legend></fieldset>
-      <fieldset id="look-tone"><legend>Background</legend></fieldset>
-      <div class="buttons"><span></span><button class="primary">Done</button></div>
-    </form>
   </dialog>
 
   <dialog id="editor">
@@ -280,27 +309,6 @@
     </form>
   </dialog>
 
-  <dialog id="account">
-    <h2 id="account-name"></h2>
-    <p class="hint" id="account-info"></p>
-    <div id="account-tools"></div>
-    <form id="password-form">
-      <p class="label">Change password</p>
-      <label>Current password<input id="p-current" type="password" autocomplete="current-password" maxlength="200" required></label>
-      <label>New password, at least 10 characters<input id="p-new" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label>
-      <p class="form-note" id="password-note" role="status"></p>
-      <button>Change password</button>
-    </form>
-    <form id="recovery-form" hidden>
-      <p class="label">New recovery code</p>
-      <p class="hint">The code gets you back in if you forget your password. A new one replaces the old one.</p>
-      <label>Current password<input id="r-current" type="password" autocomplete="current-password" maxlength="200" required></label>
-      <p class="form-note" id="recovery-note" role="status"></p>
-      <button>Create new code</button>
-    </form>
-    <div class="buttons"><button type="button" class="danger" id="sign-out">Sign out</button><span></span><button type="button" class="primary" id="account-close">Close</button></div>
-  </dialog>
-
   <dialog id="password-dialog">
     <form method="dialog">
       <h2 id="pw-heading"></h2>
@@ -347,8 +355,8 @@
   </dialog>
 
   <p id="loading" role="status">Opening your planner …</p>
-  <script src="config.js"></script>
-  <script src="cloud.js"></script>
-  <script src="start.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="cloud.js?v=2"></script>
+  <script src="start.js?v=2"></script>
 </body>
 </html>

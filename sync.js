@@ -45,7 +45,7 @@ function notice(text, ...buttons) {
   document.querySelector(".content").prepend(bar);
 }
 
-const starter = () => ({ items: [], habits: ["Workout", "Reading", "Drink water"].map((name) => ({ name, days: {} })), reflections: {}, view: "day", english: true });
+const starter = () => ({ items: [], habits: [], reflections: {}, view: "day", english: true });
 
 // null means: nothing stored yet, app.js then starts fresh.
 function loadState() {
@@ -160,15 +160,15 @@ if (SYNC) {
   });
 
   document.getElementById("open-account").hidden = false;
-  document.getElementById("account-tools").append(document.querySelector(".side-foot"));
-  document.getElementById("account-initial").textContent = [...ME.name][0].toUpperCase();
-  document.getElementById("account-label").textContent = document.getElementById("account-name").textContent = ME.name;
+  document.getElementById("set-account").hidden = false;
+  document.getElementById("account-initial").textContent = [...(VIEWING ?? ME.name)][0].toUpperCase();
+  document.getElementById("account-label").textContent = VIEWING ? `${VIEWING}'s planner` : ME.name;
+  document.getElementById("account-name").textContent = ME.name;
   document.getElementById("account-info").textContent = ME.main ? "Main account"
     : `${ME.mainName} runs this website and can open your planner. ${ME.viewedAt ? `Last opened: ${new Date(ME.viewedAt * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.` : "Not opened so far."}`;
-  document.getElementById("open-account").onclick = () => document.getElementById("account").showModal();
-  document.getElementById("account-close").onclick = () => document.getElementById("account").close();
+  document.getElementById("open-account").onclick = () => { if (VIEWING) backToMine(); else go("settings"); };
   document.getElementById("sign-out").onclick = signOut;
-  document.getElementById("recovery-form").hidden = !ME.main || Boolean(VIEWING);
+  document.getElementById("recovery-box").hidden = !ME.main;
   document.getElementById("recovery-form").onsubmit = async (e) => {
     e.preventDefault();
     const note = document.getElementById("recovery-note");
@@ -191,10 +191,12 @@ if (SYNC) {
 }
 
 // Looking at someone else's planner: moving around works, changing does not.
+function backToMine() { location.href = "index.html#/settings"; }
 if (VIEWING) {
+  syncNote("Back to my planner");
   document.documentElement.dataset.viewing = "";
-  notice(`You are looking at ${VIEWING}'s planner. You cannot change anything here. `, ["Back to my account", () => { location.href = "index.html#/admin"; }]);
-  const ALLOWED = "#nav, .side-month, .strip, #prev, #next, #goto-today, .ht-nav, #note-list, #note-search, #project-filter, summary, a, .notice-bar, #open-account, #account";
+  notice(`This is ${VIEWING}'s planner, not yours. You can only look. `, ["Back to my planner", backToMine]);
+  const ALLOWED = "#nav, .side-month, .strip, #prev, #next, #goto-today, .ht-nav, #note-list, #note-search, #project-filter, summary, a, .notice-bar, #open-account";
   for (const type of ["click", "submit", "dragstart", "drop"]) {
     addEventListener(type, (e) => {
       if (e.target.closest?.(ALLOWED)) return;
